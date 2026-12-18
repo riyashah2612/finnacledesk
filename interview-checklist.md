@@ -36,7 +36,7 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2. I use handbook search to retrieve relevant passages before generating an answer. The system checks the rule IDs against the IDs actually returned by the search, so unsupported rule IDs such as FIN-099 cannot be presented as verified references. This helps prevent the model from inventing policy references.ss
+2. I use handbook search to retrieve relevant passages before generating an answer. The system checks the rule IDs against the IDs actually returned by the search, so unsupported rule IDs such as FIN-099 cannot be presented as verified references. This helps prevent the model from inventing policy references.
 3.
 4. I implemented retry logic in `gemini_client.py` using exponential backoff. When the Gemini API failed in my test, the system retried 3 times with increasing waits of approximately 1 and 2 seconds, then returned a controlled error instead of crashing the server.
 5.
