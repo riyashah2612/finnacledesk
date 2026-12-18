@@ -38,8 +38,8 @@ For each question, write two or three sentences in your own words, with one real
 1.
 2.
 3.
-4.
+4. I implemented retry logic in `gemini_client.py` using exponential backoff. When the Gemini API failed in my test, the system retried 3 times with increasing waits of approximately 1 and 2 seconds, then returned a controlled error instead of crashing the server.
 5.
 6.
-7.
+7. In my first successful test, Gemini generated an answer of 88 tokens in approximately 4.85 seconds. A second answer generated 50 tokens. The actual monetary cost still needs to be verified through LangSmith because trace submission failed due to a connection error.
 8.
