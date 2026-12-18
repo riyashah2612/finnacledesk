@@ -36,10 +36,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
 1.
-2.
+2. I use handbook search to retrieve relevant passages before generating an answer. The system checks the rule IDs against the IDs actually returned by the search, so unsupported rule IDs such as FIN-099 cannot be presented as verified references. This helps prevent the model from inventing policy references.ss
 3.
 4. I implemented retry logic in `gemini_client.py` using exponential backoff. When the Gemini API failed in my test, the system retried 3 times with increasing waits of approximately 1 and 2 seconds, then returned a controlled error instead of crashing the server.
 5.
-6.
+6. My handbook search uses vector embeddings and similarity comparison to find the most relevant passages based on meaning rather than exact keyword matches. It uses top-k retrieval to select the closest passages, while a set of retrieved rule IDs allows efficient membership checking. In my tests, handbook search completed in as little as 0.58 seconds.
 7. In my first successful test, Gemini generated an answer of 88 tokens in approximately 4.85 seconds. A second answer generated 50 tokens. The actual monetary cost still needs to be verified through LangSmith because trace submission failed due to a connection error.
 8.
