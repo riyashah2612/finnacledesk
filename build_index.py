@@ -98,7 +98,41 @@ def split_into_rules(text: str) -> list[dict]:
     Return a list of dicts, in handbook order, each with:
     rule_id, title, text, and full_content = f"{rule_id} {title}\n\n{text}" (the text that is embedded).
     """
-    raise NotImplementedError("Module 2: fill in split_into_rules()")
+    # The clean_markdown() function doesn't successfully remove the bold markers from headings
+    # because the regex pattern doesn't match the actual format. The handbook has ### **FIN-001 Meals**
+    # (entire thing bold), so we need to match that actual format.
+    heading_pattern = re.compile(r'### \*\*([A-Z]+-\d{3}) (.+?)\*\*')
+    headings = []
+    for match in heading_pattern.finditer(text):
+        headings.append({
+            'position': match.start(),
+            'rule_id': match.group(1),
+            'title': match.group(2).strip()
+        })
+    
+    rules = []
+    for i, heading in enumerate(headings):
+        # Find where this rule's text starts (after the heading line)
+        text_start = text.find('\n', heading['position']) + 1
+        
+        # Find where this rule's text ends (at next heading or end of text)
+        if i + 1 < len(headings):
+            text_end = headings[i + 1]['position']
+        else:
+            text_end = len(text)
+        
+        # Extract and clean the rule's text
+        rule_text = text[text_start:text_end].strip()
+        
+        # Build the rule dict
+        rules.append({
+            'rule_id': heading['rule_id'],
+            'title': heading['title'],
+            'text': rule_text,
+            'full_content': f"{heading['rule_id']} {heading['title']}\n\n{rule_text}"
+        })
+    
+    return rules
 
 
 @traceable(run_type="llm", name="embed_passages")
