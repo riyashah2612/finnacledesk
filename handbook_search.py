@@ -1,6 +1,6 @@
 """The handbook search (Module 2), shared by the desk and, from Module 3, the MCP server.
 
-Given: open_collection() and embed_question(). Yours to fill: search() and found_rule_ids().
+Given: open_collection(), embed_question(), search() and found_rule_ids() (your Module 2 work). Nothing to fill here in Module 3a.
 Nothing here is traced: handler.py traces the search as one step of the message's trace.
 """
 
@@ -67,33 +67,18 @@ def search(question: str) -> List[dict]:
     with rule_id, title, text and source (from the passage's metadata), and score: how close it is,
     from 0 to 1, which is 1 minus the cosine distance Chroma returns.
     """
-    # Get question embedding
-    question_vector = embed_question(question)
-    
-    # Open Chroma collection
     collection = open_collection()
-    
-    # Query for TOP_K nearest neighbors
-    results = collection.query(
-        query_embeddings=[question_vector],
-        n_results=TOP_K
-    )
-    
-    # Build passage list with scores
+    results = collection.query(query_embeddings=[embed_question(question)], n_results=TOP_K)
     passages = []
-    for i in range(len(results['ids'][0])):
-        metadata = results['metadatas'][0][i]
-        distance = results['distances'][0][i]
-        score = max(0.0, min(1.0, 1.0 - distance))
-        
+    for metadata, distance in zip(results["metadatas"][0], results["distances"][0]):
         passages.append({
-            'rule_id': metadata['rule_id'],
-            'title': metadata['title'],
-            'text': metadata['text'],
-            'source': metadata['source'],
-            'score': score
+            "rule_id": metadata["rule_id"],
+            "title": metadata["title"],
+            "text": metadata["text"],
+            "source": metadata["source"],
+            "score": max(0.0, min(1.0, 1.0 - distance)),
         })
-    
+    passages.sort(key=lambda p: p["score"], reverse=True)
     return passages
 
 
@@ -103,16 +88,9 @@ def found_rule_ids(reply: str, passages: List[dict]) -> List[str]:
     A rule ID the search didn't find (for example a made-up FIN-099) is never in the list, so the desk
     never shows it as a source.
     """
-    # Find all rule IDs mentioned in reply
-    mentioned_ids = RULE_ID.findall(reply)
-    
-    # Build set of IDs the search actually found
-    found_ids = {p["rule_id"] for p in passages}
-    
-    # Filter to found IDs, keeping first mention only, in order
-    result = []
-    for rule_id in mentioned_ids:
-        if rule_id in found_ids and rule_id not in result:
-            result.append(rule_id)
-    
-    return result
+    found = {p["rule_id"] for p in passages}
+    kept = []
+    for rule_id in RULE_ID.findall(reply):
+        if rule_id in found and rule_id not in kept:
+            kept.append(rule_id)
+    return kept
