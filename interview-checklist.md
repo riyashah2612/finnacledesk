@@ -35,9 +35,10 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1. In Module 3b, `handler.py` first checks the message using `guard.refusal_for()` and then passes allowed requests to `agent.answer()`. The agent uses a LangGraph workflow to coordinate Gemini and MCP tools, such as `get_my_expense_claims`, instead of putting all the logic in one function.
 2. I use handbook search to retrieve relevant passages before generating an answer. The system checks the rule IDs against the IDs actually returned by the search, so unsupported rule IDs such as FIN-099 cannot be presented as verified references. This helps prevent the model from inventing policy references.
 3. The `get_my_expense_claims` tool is designed to return only the claims belonging to the employee who is asking. It takes no employee ID as input; instead, it gets the asker's ID from `ctx.request_context.meta.asker_id`, which is supplied by the desk's MCP runtime. This prevents the AI model from choosing another employee's ID and accessing their private claims.
+The agent must not access another employee's claims. For example, if E017 asks about lowercase `e012`, the guard detects the other employee's ID and refuses the request before any AI or tool call; the test checks that the AI call count is zero. The agent also has a maximum limit of 4 AI calls to prevent an endless loop.
 4. I implemented retry logic in `gemini_client.py` using exponential backoff. When the Gemini API failed in my test, the system retried 3 times with increasing waits of approximately 1 and 2 seconds, then returned a controlled error instead of crashing the server.
 5.
 6. My handbook search uses vector embeddings and similarity comparison to find the most relevant passages based on meaning rather than exact keyword matches. It uses top-k retrieval to select the closest passages, while a set of retrieved rule IDs allows efficient membership checking. In my tests, handbook search completed in as little as 0.58 seconds.
